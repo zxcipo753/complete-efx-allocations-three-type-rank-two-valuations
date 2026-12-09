@@ -1,0 +1,594 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor,hyperref}
+\definecolor{ink}{HTML}{22455C}
+\definecolor{ochre}{HTML}{A04D21}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Pareto Improvements and Complete EFX Allocations for Three Types on a Rank-Two Valuation Line},
+ pdfauthor={Peiwei Wu and Qian Peng}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{augmentation}{Main Theorem}
+\newtheorem*{completion}{Completion Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newcommand{\R}{\mathcal R}
+\newcommand{\C}{\mathcal C}
+\newcommand{\EFX}{\mathrm{EFX}}
+\newcommand{\join}{\mathbin{\dot\cup}}
+\newcommand{\diff}{\mathbin{\setminus}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\,#1}}
+\newcommand{\titletext}{Pareto Improvements and Complete EFX Allocations for Three Types on a Rank-Two Valuation Line}
+\title{\titletext}
+\author{Peiwei Wu\thanks{ORCID \href{https://orcid.org/0009-0008-3096-1669}{0009-0008-3096-1669}.}
+\and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}. ORCID \href{https://orcid.org/0009-0009-2486-2485}{0009-0009-2486-2485}.}}
+\date{December 9, 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a partial allocation of indivisible goods that is envy-free up to any good (EFX), can an additional good be made available without any agent losing utility? For additive valuations of rank at most two, we construct a strict Pareto improvement whenever the standard local moves are blocked and the sources of the envy graph have at most three valuation types. The construction shifts two disjoint paths and uses inclusion-minimal envied subsets of goods from their sources. Its central observation is that paths reachable exclusively from ordered sources retain their order on the valuation line. Consequently, for three collinear agent types, every prescribed partial EFX allocation admits a complete EFX allocation that weakly improves all utilities. Each step takes \(O(mn+n^2)\) arithmetic operations, and the procedure terminates finitely. We also give utility-potential barriers for four agents, an EFX stability neighborhood of an identical positive additive valuation, and exact obstructions to several extensions of the two-source construction.
+\end{abstract}
+
+\section{Introduction}
+Suppose a school has assigned indivisible classroom materials and receives another item. An existing assignment may already be defensible in a strong sense. Each teacher values her own bundle at least as much as any other teacher's bundle after the removal of any one of its items. The new item can upset this guarantee even if every teacher welcomes more materials. An existence theorem allows the school to begin again. Respecting the utilities already promised to individual teachers imposes an additional constraint.
+
+This distinction matters already for three agents. Chaudhury, Garg, and Mehlhorn proved existence of complete EFX allocations for three additive agents and exhibited a partial EFX allocation that no complete EFX allocation weakly dominates \cite{CGM}. Mahara gave a Pareto-improvement construction for two additive agent types \cite{Mahara}, and later proved existence for two general monotone valuations \cite{MaharaGeneral}. For three arbitrary additive types and any number of agents, complete existence was established by HV, Ghosal, Nimbhorkar, and Varma \cite{HV}. Their theorem includes the existence conclusion in our collinear setting. Our question is what can be done \emph{from a prescribed allocation}, including allocations with many agent types but few types among the sources of strict envy.
+
+Rank two is a natural point at which to ask this question. After normalizing nonzero rows of the valuation matrix, each bundle has an affine value along a line. A comparison between two bundles can reverse only once. Davidiuk, Dementiev, Ignatiev, and Sagunov proved results for two types of \emph{goods}, including EFX with Pareto optimality for strictly positive values, and asked about the rank-two utility matrix \cite{DDIS,AAAI}. Restricting the columns to two types and restricting the normalized rows to three types are different conditions. A row restriction allows every good to have a distinct column.
+
+In an acyclic envy graph, a source owns a bundle that nobody envies. Add the new good to such a bundle and shrink until no more goods can be removed without losing all strict envy. If an agent envying the result is reachable from the source, the envy path gives a Pareto improvement. The obstacle is a cycle of dependencies among different sources. We use the order on the valuation line to take apart two source bundles and to route their pieces on paths that do not meet.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Conclusion\\ \midrule
+At most three source types & One two-source exchange suffices after the local rules are blocked. With three types throughout, iteration gives a Pareto-preserving completion.\\
+Four additive agents & For each of eight utility objectives, some partial EFX allocation scores strictly above every complete EFX allocation (Theorem~\ref{th:pot}).\\
+Near a common valuation & Leximin partitions and successive choices among their minimum bundles give complete EFX throughout an explicit neighborhood (Theorem~\ref{th:stable}).\\
+Valuation chambers & A facet criterion for existence, a two-agent Pareto-frontier proof, and finite obstructions to extending the weight argument (Theorem~\ref{th:wall}).\\
+Source cycles & A cycle of cross-champions with no self-champions certifies inefficiency on the assigned goods (Theorem~\ref{th:po}).\\
+Four or more source types & Exact instances exclude fixed recombinations and neighboring pairs. Other examples exclude particular continuation and selection rules (Theorem~\ref{th:obstruct}).\\
+\bottomrule
+\end{tabularx}
+\caption{Results and their scopes. The two-source improvement requires a bound on the types of sources, irrespective of the types of other agents.}
+\end{table}
+
+\section{The local improvement problem}
+There are \(n\ge2\) agents and a finite set \(M\) of \(m\) goods. An allocation \(X=(X_i)_{i=1}^n\) consists of disjoint bundles with support \(S=\bigcup_iX_i\). It is complete when \(S=M\). Write \(U_i=v_i(X_i)\). We use \(\EFX_0\) throughout. Even a good of zero value to the observer counts in the inequality
+\[
+ U_i\ \ge\ v_i(X_j\diff\{h\})\qquad(i\ne j,\ h\in X_j).
+\]
+All additive valuations are nonnegative. A strict Pareto improvement raises at least one utility and lowers none. Pareto optimality on \(S\) refers to arbitrary allocations of \(S\), without a fairness constraint. The strict envy graph has arc \(i\to j\) when \(v_i(X_j)>U_i\). Its sources have indegree zero. A path can have length zero.
+
+For a nonzero row divide every entry by its row sum. The normalized rows belong to the intersection of the row space with the affine hyperplane of unit row sum. When the rank is two this intersection is a line. Its outermost observed rows \(a,b\) have nonnegative entries, and after reordering,
+\begin{equation}
+v_i=v_{\lambda_i}:=(1-\lambda_i)a+\lambda_i b,\qquad
+0=\lambda_1\le\cdots\le\lambda_n=1 .
+\label{eq:line}
+\end{equation}
+This is the row version of the rank-two nonnegative-rank reduction of Cohen and Rothblum \cite[Theorem 4.1]{CR}. In rank one the normalized rows coincide and constitute a single type. Positive row scaling preserves envy, fairness and the Pareto order. A zero row cannot in general be scaled onto the line through two independent normalized rows. One can freeze zero-row agents and their current bundles. They have no outgoing envy, and improvements among active agents retain all comparisons against frozen bundles. Source status among the active agents is unchanged. With one active agent direct allocation suffices, and with none every allocation is EFX. We use \eqref{eq:line} for the active instance below. The arguments also apply directly to any given affine presentation.
+
+Fix \(g\in M\diff S\). Put \(C(E)=\{i:v_i(E)>U_i\}\). A \emph{minimal envied subset} (MES) of a pool \(P\) is an \(E\subseteq P\) with \(C(E)\ne\varnothing\) such that \(C(F)=\varnothing\) for every proper subset \(F\). Its champions are \(C(E)\). Thus every deletion from \(E\) is worth at most \(U_i\) to agent \(i\). Greedy shrinking examines each good once and deletes it if the residual pool still has a champion. Nonnegativity ensures that a previously indispensable good remains indispensable. Keeping a running total for every agent gives \(O(n|P|)\) arithmetic operations.
+
+We use the following local rules. A source \(s\) reaches a set \(R(s)\) including itself.
+\begin{enumerate}
+\item[\textup{R1.}] Rotate the bundles on any directed envy cycle, giving each vertex its successor's bundle.
+\item[\textup{R2.}] If no one envies \(X_s\cup\{g\}\), give this bundle to \(s\). One may also use the usual free allocation whenever every deletion from the enlarged bundle is worth at most the old utility of each other agent.
+\item[\textup{R3.}] If a MES of \(X_s\cup\{g\}\) has a champion reachable from \(s\), shift the bundles along the path, giving its terminal vertex the MES. If anyone envies \(\{g\}\), use this singleton and a source reaching its champion.
+\end{enumerate}
+The first test in R2 is sufficient for the algorithm. For R3 it suffices to test the singleton first and then one greedy MES per representative source type. Blocking for all choices implies blocking for these particular choices. In R1 and R3 changed agents strictly gain. In R2 the source can be indifferent and one more good is assigned.
+
+\begin{lemma}[Path shifts]\label{lem:shift}
+Let vertex-disjoint envy paths start at sources \(s_1,\ldots,s_k\). Suppose disjoint MES bundles \(E_j\subseteq(\bigcup_{\ell}X_{s_\ell})\cup\{g\}\) have their respective endpoints as champions. Giving each nonterminal vertex its successor's old bundle and each endpoint its \(E_j\) yields a partial EFX allocation strictly improving every vertex on these paths.
+\end{lemma}
+\begin{proof}
+Only the starting bundles are freed. Every shifted old bundle is used once, and the disjoint new bundles draw only on the freed goods and \(g\). Strict envy gives the gains on internal vertices, and championship gives them at endpoints. For an old comparison bundle every single deletion was bounded by the observer's old utility (also for its former owner, by monotonicity). For a new bundle the same bounds follow from minimality. Every new own utility is at least the old one.
+\end{proof}
+
+\begin{augmentation}
+Let \(X\) be partial EFX for rank-two additive valuations. If R1--R3 are blocked for \(g\) and the sources have at most three distinct parameters, one exchange along two source paths produces a partial EFX allocation on a subset of \(S\cup\{g\}\) that strictly Pareto-improves \(X\). An augmentation, including the local rules, costs \(O(mn+n^2)\) arithmetic operations.
+\end{augmentation}
+
+\begin{completion}
+For any number of agents whose valuations, up to positive row scaling, belong to \(\{a,(1-\lambda)a+\lambda b,b\}\), every partial EFX allocation on \(S\) admits a complete EFX allocation of \(S\cup\{g\}\) weakly dominating it. This holds as well for any finite set of additional goods. If the added good has positive value to every active agent and there is an active agent, one obtains a strict Pareto gain. In particular, a complete EFX allocation exists on \(M\).
+\end{completion}
+
+We use \emph{strong resource monotonicity} for the guarantee from every prescribed partial EFX allocation in this corollary. The strictness qualification is essential. For two goods \(h,g\) let the rows be \((2,1)\) and \((1,0)\), with \(X_1=\{h\}\) and \(X_2=\varnothing\). Preserving the first utility forces \(h\) to stay with agent 1. Giving her \(g\) as well violates EFX for agent 2 upon removal of \(g\). The only Pareto-preserving completion assigns \(g\) to agent 2, with utilities \((2,0)\). Here \(g\) has positive social value.
+
+\section{Geometry of two source paths}
+Assume R1--R3 are blocked. Group the sources by their parameters, write \(S_\alpha\) for a group, fix a representative \(s_\alpha\), and set
+\(\R_\alpha=\bigcup_{s\in S_\alpha}R(s)\).
+For each representative select one MES \(Z_\alpha\subseteq X_{s_\alpha}\cup\{g\}\). The source bundle is unenvied and the singleton check has failed, so
+\begin{equation}
+ Z_\alpha=K_\alpha\join\{g\},\qquad
+ X_{s_\alpha}=K_\alpha\join D_\alpha,\qquad K_\alpha\ne\varnothing .
+ \label{eq:pieces}
+\end{equation}
+Below \(\lambda_\alpha\) denotes a source parameter. A subscript on \(v\) may denote an agent or the parameter displayed in its place.
+
+\begin{lemma}[Same-type sources]\label{lem:copies}
+Sources with the same parameter have the same utility and the same strict descendants. A bundle has a champion in \(\R_\alpha\) if and only if it has one in \(R(s_\alpha)\). In particular \(C(Z_\alpha)\cap\R_\alpha=\varnothing\).
+\end{lemma}
+\begin{proof}
+Neither source envies the other. Their common valuation thus gives equal values to their own bundles. Their outgoing neighborhoods coincide, as do their strict descendants. The only vertices lost when restricting to one representative are other sources of that type, and all of them champion exactly the same bundles. If a chosen terminal is another such source, take the length-zero path at the representative instead. Equivalently, one may give the MES to that terminal and its old bundle to the representative, who is indifferent. This latter implementation of R3 can be counted as a fourth rule. Both versions free the specified representative's goods.
+\end{proof}
+
+\begin{lemma}[Crossing a source]\label{lem:cross}
+If an envy edge \(x\to y\) strictly straddles the parameter of a source \(s\), then \(s\to y\). This also holds when \(\lambda_x=\lambda_s\) and \(\lambda_y\ne\lambda_s\). If \(A,C\) denote the leftmost and rightmost source types, every \(q\) with \(\lambda_q<\lambda_A\) is reachable from \(s_A\) inside \(\{\lambda\le\lambda_A\}\). Every \(q\) with \(\lambda_q>\lambda_C\) is reachable from \(s_C\) inside \(\{\lambda\ge\lambda_C\}\).
+\end{lemma}
+\begin{proof}
+For \(f(t)=v_t(X_y)-v_t(X_s)\) we have \(f(\lambda_y)\ge0\) because \(s\) is a source, and \(f(\lambda_x)>0\) because \(x\) envies \(y\) and does not envy \(s\). Affinity gives the claim in the open interval and at the tail. For a vertex to the left of all sources, choose a path from any source and take its last edge entering \(\{\lambda<\lambda_A\}\) from outside. Connect \(s_A\) directly to the head of that edge and keep the suffix. The same argument with the order reversed proves the right-hand assertion. In particular all champions of \(Z_A\) lie strictly right of \(\lambda_A\). At the same parameter an agent's utility is at least \(U_{s_A}\), so its championship would imply that of \(s_A\). All champions of \(Z_C\) lie strictly left of \(\lambda_C\).
+\end{proof}
+
+\begin{lemma}[One exclusive endpoint]\label{lem:disjoint}
+Suppose each of two bundles has a champion reachable from its specified, distinct source type. If either chosen champion is outside the other type's reach, the champions can be served by vertex-disjoint paths from the two representatives.
+\end{lemma}
+\begin{proof}
+Replace a duplicate-source terminal by its representative as in Lemma~\ref{lem:copies}. Such a replacement preserves exclusivity since no other source reaches either source. Every vertex on a path to an endpoint outside \(\R_\alpha\) is outside \(\R_\alpha\), by forward closure. The competing path from \(s_\alpha\) lies entirely inside \(\R_\alpha\).
+\end{proof}
+
+\begin{lemma}[Separation of exclusive reach]\label{lem:order}
+Suppose \(\lambda_\alpha<\lambda_\beta\), \(x\in\R_\alpha\diff\R_\beta\), and \(y\in\R_\beta\diff\R_\alpha\). Then \(\lambda_x\le\lambda_y\). If \(x\in C(Z_\beta)\) and \(y\in C(Z_\alpha)\), the inequality is strict.
+\end{lemma}
+\begin{proof}
+Choose source paths ending at \(x\) and \(y\). Each lies in its respective exclusive region by forward closure, so there are no envy edges between the paths in either direction. We have \(\lambda_x\le\lambda_\beta\). Otherwise an edge of the first path entering \(\{\lambda>\lambda_\beta\}\) gives a shortcut from \(s_\beta\) by Lemma~\ref{lem:cross}. Likewise \(\lambda_y\ge\lambda_\alpha\).
+
+If \(\lambda_y<\lambda_x\), take \(t\) strictly between them, different from every vertex parameter. The first path crosses \(t\) on an edge \(u\to u'\), and the second crosses it on \(w\to w'\), even if the paths sometimes turn back. The affine function
+\(f(z)=v_z(X_{u'})-v_z(X_{w'})\)
+is positive at \(\lambda_u\) and nonnegative at \(\lambda_{u'}\). The first comparison uses \(v_u(X_{u'})>U_u\ge v_u(X_{w'})\), and the second uses the absence of cross-envy. On the other edge the signs are strictly negative at \(\lambda_w\) and nonpositive at \(\lambda_{w'}\). Interpolation at \(t\) gives both strict signs. The preceding bounds cover paths of length zero as well, since the putative reversed order would force both paths to cross \(t\).
+
+If the two endpoints have equal parameters, no cross-envy forces \(U_x=U_y\). They then champion the same bundles. Championship of \(Z_\beta\) by \(x\) would contradict \(y\in\R_\beta\). More generally, strictness follows whenever a bundle is championed by exactly one of the two endpoints.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,every node/.style={font=\small}]
+\draw[->,gray] (0,0)--(11.6,0) node[right] {$\lambda$};
+\foreach \x/\lab in {1/u,4.4/s,7.8/{u'}} {\draw (\x,.10)--(\x,-.1) node[below] {$\lab$};}
+\draw[->,ink,thick] (1,.15) to[bend left=16] (7.8,.15);
+\draw[->,ochre,thick] (4.4,.12) to[bend left=15] (7.8,.12);
+\node[anchor=west] at (8.3,.47) {source shortcut};
+\draw[->,gray] (0,-1.4)--(11.6,-1.4) node[right] {$\lambda$};
+\draw[ink,thick,->] (.7,-1.2)--(6.4,-1.2);
+\draw[ochre,thick,->] (10.7,-1.63)--(4.1,-1.63);
+\draw[dashed] (5.35,-1.91)--(5.35,-.93);
+\node[below] at (5.35,-1.91) {$t$};
+\node[above,ink] at (2.6,-1.19) {$f(t)>0$};
+\node[below,ochre] at (8.4,-1.65) {$f(t)<0$};
+\end{tikzpicture}
+\caption{An edge passing a source gives the source an edge to its head. Below, reversed exclusive endpoints would force two path edges to cross the same parameter. Their target-bundle comparison would have opposite signs there.}
+\end{figure}
+
+\begin{lemma}[Remainder dominance]\label{lem:remainder}
+At a source \(s=s_\alpha\), \(v_s(D_\alpha)\ge v_s(g)\). Every \(c\in C(Z_\alpha)\) satisfies \(v_c(D_\alpha)<v_c(g)\). If \(\lambda_c>\lambda_\alpha\), every \(q\) with \(\lambda_q<\lambda_\alpha\) strictly prefers \(D_\alpha\) to \(g\). If \(\lambda_c<\lambda_\alpha\), the strict preference holds for \(\lambda_q>\lambda_\alpha\).
+\end{lemma}
+\begin{proof}
+The source does not champion \(Z_\alpha\), whereas \(v_c(Z_\alpha)>U_c\ge v_c(X_s)\). Cancel \(K_\alpha\) in both comparisons. The affine difference \(v_t(D_\alpha)-v_t(g)\), nonnegative at the source and negative at the champion, is strictly positive beyond the source in the opposite direction.
+\end{proof}
+
+\begin{lemma}[One-sided containment]\label{lem:side}
+Let \(A\) be the leftmost source type and \(j\ne A\). Suppose \(c_1\) champions \(Z_j\) alone of \(Z_j,Z_A\), while \(c_2\) champions \(Z_A\) alone, with
+\(\lambda_{c_1}<\lambda_{c_2}\) and \(\lambda_A<\lambda_{c_2}\).
+Then \(K_j\cup D_A\) is envied. Every MES in it has a champion reachable from \(s_A\) along a path in \(\{\lambda\le\lambda_A\}\).
+For the rightmost type \(C\), suppose \(d_1\) champions \(Z_j\) alone of \(Z_j,Z_C\) and \(d_2\) champions \(Z_C\) alone, with \(\lambda_{d_1}>\lambda_{d_2}\) and \(\lambda_C>\lambda_{d_2}\). Then \(K_j\cup D_C\) is envied and each of its MES has a champion reachable from \(s_C\) in \(\{\lambda\ge\lambda_C\}\).
+\end{lemma}
+\begin{proof}
+Write \(h(t)=v_t(K_j)-v_t(K_A)\). The common \(g\) cancels in the champion comparisons, giving \(h(\lambda_{c_1})>0>h(\lambda_{c_2})\). Thus \(h\) decreases strictly. If \(h(\lambda_A)>0\), the source envies \(K_j\cup D_A\). Otherwise \(\lambda_{c_1}<\lambda_A\), so Lemma~\ref{lem:remainder} applied to \(c_2\) yields \(v_{c_1}(D_A)>v_{c_1}(g)\). Agent \(c_1\) envies the pool.
+
+Take a MES \(E\) of that pool. The source itself may champion it. Otherwise \(d(t)=v_t(E)-v_t(X_{s_A})\) satisfies \(d(\lambda_A)\le0\), and nonnegativity gives \(d(t)\le h(t)\) for \emph{every} \(t\). Between \(\lambda_A\) and \(\lambda_{c_2}\), interpolate \(d(\lambda_A)\le0\) and \(d(\lambda_{c_2})<0\). Beyond \(\lambda_{c_2}\), use \(d(t)\le h(t)\le h(\lambda_{c_2})<0\). Thus no agent on or right of the source can champion \(E\), since \(v_i(X_{s_A})\le U_i\). Lemma~\ref{lem:cross} supplies a contained path to a champion on the left.
+
+For the right-hand assertion put \(h(t)=v_t(K_j)-v_t(K_C)\). It increases strictly, with \(h(\lambda_{d_2})<0<h(\lambda_{d_1})\). If \(h(\lambda_C)\le0\), then \(d_1\) is to the right of \(C\) and strictly prefers \(D_C\) to \(g\). Otherwise the source envies the pool. If \(s_C\) does not champion \(E\), the difference from \(X_{s_C}\) is nonpositive between \(\lambda_{d_2}\) and \(\lambda_C\) by interpolation and strictly negative to the left of \(\lambda_{d_2}\) by the upper bound \(h(t)\). Every champion is then strictly right of \(C\), where Lemma~\ref{lem:cross} applies.
+\end{proof}
+
+\section{Two-source exchanges and termination}
+Form a directed graph \(H\) on the source types. Draw \(\alpha\to\beta\) when a champion of \(Z_\alpha\) belongs to \(\R_\beta\). Every vertex of the original DAG is reachable from a source. Hence every type has an outgoing arc, and Lemma~\ref{lem:copies} excludes loops. With one source type these properties contradict each other. With two or three types they leave the following alternatives.
+
+\begin{proof}[Proof of the Main Theorem]
+With two types \(A<B\), both arcs occur. Choose \(x\in C(Z_B)\cap\R_A\) and \(y\in C(Z_A)\cap\R_B\). Each lies outside the reach of the source of its own championed bundle. In particular, \(x\) champions \(Z_B\) alone and \(y\) champions \(Z_A\) alone. Lemmas~\ref{lem:order} and~\ref{lem:cross} give \(\lambda_x<\lambda_y\) and \(\lambda_A<\lambda_y\). Apply Lemma~\ref{lem:side} to obtain a MES \(E_A\subseteq K_B\cup D_A\) with a champion reachable from \(s_A\). The other endpoint \(y\) lies outside \(\R_A\), so Lemma~\ref{lem:disjoint} routes \(E_A\) and \(Z_A\) on disjoint paths. Their pools \(K_B\cup D_A\) and \(K_A\cup\{g\}\) are disjoint.
+
+Now let \(A<B<C\). Figure~\ref{fig:types} shows the directed configurations used in the proof.
+
+\emph{1. The extreme types champion each other.}
+Choose \(x\in C(Z_C)\cap\R_A\) and \(y\in C(Z_A)\cap\R_C\). We have \(\lambda_x<\lambda_y\), \(\lambda_A<\lambda_y\), and \(\lambda_x<\lambda_C\). As in the two-type case, \(x,y\) champion exactly one each of \(Z_C,Z_A\). Both halves of Lemma~\ref{lem:side} apply. Take \(E_A\subseteq K_C\cup D_A\) and \(E_C\subseteq K_A\cup D_C\) minimal envied. The paths to their champions lie in \(\{\lambda\le\lambda_A\}\) and \(\{\lambda\ge\lambda_C\}\). The paths are disjoint, as are the pools, and \(g\) is unused.
+
+\emph{2. A neighboring pair champions each other.}
+If \(A\leftrightarrow B\), take \(x\in C(Z_B)\cap\R_A\) and \(y\in C(Z_A)\cap\R_B\). The two-type argument uses only the extremality of \(A\), the order of \(x,y\), and \(y\notin\R_A\). All three facts still hold. It provides disjoint paths for a MES of \(K_B\cup D_A\) and for \(Z_A\). For \(B\leftrightarrow C\), reflect the order and give a MES of \(K_B\cup D_C\) to a champion reachable from \(s_C\) and \(Z_C\) to a champion reachable from \(s_B\) outside \(\R_C\).
+
+\emph{3. There is no reciprocal pair.}
+The graph must be a directed triangle, since each of its three vertices has positive outdegree and at most one orientation per pair is available. After order reversal if necessary, it is \(A\to B\to C\to A\). Any \(x\in C(Z_C)\) lies in \(\R_A\) alone and any \(y\in C(Z_A)\) lies in \(\R_B\) alone. Thus \(x\) cannot champion \(Z_A\), and \(y\) cannot champion \(Z_C\). Lemma~\ref{lem:order} on the exclusive regions of \(A,B\), with its equality argument applied to \(Z_A\), gives \(\lambda_x<\lambda_y\). Moreover \(\lambda_A<\lambda_y\), \(\lambda_x<\lambda_C\), and \(\lambda_y\le\lambda_C\), the last because \(y\notin\R_C\). In particular \(v_t(K_C)-v_t(K_A)\) decreases from positive at \(x\) to negative at \(y\) and is negative at \(C\). Use \(c_1=x,c_2=y\) at the left extreme and \(d_1=y,d_2=x\) at the right extreme in Lemma~\ref{lem:side}. The same two disjoint pools and separated paths as in case 1 result. This step uses an exclusive-region comparison for sources \(A,B\) even though the goods being exchanged belong to \(A,C\).
+
+In every case the two assigned subsets lie in \(X_{s_\alpha}\cup X_{s_\beta}\cup\{g\}\). The decomposition \eqref{eq:pieces} and distinct source bundles ensure that no good occurs twice. Lemma~\ref{lem:shift} gives EFX against every bundle, including at agents on neither path, and strict improvement along both paths.
+
+Given the raw rows, normalize them and use any good whose normalized entries vary to find the two endpoints and all parameters in \(O(mn)\) operations. In rank one the rows are identical after normalization. To implement a step, accumulate all observer--bundle values in \(O(mn+n^2)\) operations and find a cycle or the sources in \(O(n^2)\). The singleton test is linear in \(n\). With at most three types, group the sources and compute their reach sets with at most three graph searches. At most three source pools and two exchange pools need shrinking. A graph search in the indicated region recovers each path. These bounds include scanning the champion lists and moving the goods.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,v/.style={circle,draw=ink,minimum size=6mm,inner sep=1pt},font=\small]
+\foreach \x/\tag in {0/1,4.5/2,9/3} {
+\begin{scope}[xshift=\x cm]
+\node[v] (a\tag) at (0,0) {$A$}; \node[v] (b\tag) at (1.1,.85) {$B$};
+\node[v] (c\tag) at (2.2,0) {$C$};
+\end{scope}}
+\draw[<->,thick,ink] (a1)--(c1);
+\draw[<->,thick,ink] (a2)--(b2);
+\draw[->,thick,ink] (a3)--(b3); \draw[->,thick,ink] (b3)--(c3); \draw[->,thick,ink] (c3)--(a3);
+\node at (1.1,-.65) {extreme pair}; \node at (5.6,-.65) {neighboring pair}; \node at (10.1,-.65) {directed triangle};
+\node[text=ochre] at (1.1,-1.18) {$E_A,\ E_C$}; \node[text=ochre] at (5.6,-1.18) {$E_A,\ Z_A$}; \node[text=ochre] at (10.1,-1.18) {$E_A,\ E_C$};
+\end{tikzpicture}
+\caption{An arrow records the source region containing a champion. Only the arcs needed in each case are drawn. The lower labels give the two bundles routed on disjoint paths.}\label{fig:types}
+\end{figure}
+
+\begin{proof}[Proof of the Completion Corollary]
+Work on the ground set to be completed. If a good is free, the local rules or the Main Theorem apply, since every new source has one of the same three types. Order states lexicographically by \((\sum_i v_i(X_i),|\bigcup_iX_i|)\). The first coordinate rises in each strict Pareto step. A utility-neutral R2 step raises the second. There are finitely many labeled partial allocations, so the procedure stops at a complete allocation, even for real values. If \(g\) is positive for every active agent, even an initial free allocation of \(g\) to an active source yields a strict gain. Begin with the empty allocation for ordinary existence. This finite-state argument supplies no polynomial bound on the number of steps.
+\end{proof}
+
+\begin{example}[Two directed triangles]\label{ex:triangle}
+Specify a good by its endpoint coordinates \((a,b)\). At source parameters \(1/5,1/2,4/5\) take \(g=(60,32)\) and the following cores and remainders.
+\[
+\begin{array}{c|rrr}
+ &A&B&C\\\hline
+ K &(52,79)&(0,107)&(80,27)\\
+ D &(68,0)&(80,12)&(0,92)
+\end{array}
+\]
+For six agents, take two distinct copies of each source bundle, one per agent of its type. All six agents are sources. The champion sets of the three displayed \(K+g\) are the two agents of types \(B,C,A\), respectively. For five agents, keep just one copy per source and add agents at \(0,1\) holding singletons \((141,0),(0,140)\). The only envy arcs are \(A\to0\) and \(C\to1\), and the displayed champion sets are now the single agents \(B,C,A\). In both instances every local MES is blocked, and exchanging the two extreme cores strictly raises the selected extreme source utilities by \(12\) and \(36\). In the five-agent instance the exterior agents are also champions of the respective exchange bundles, so both positive-length paths can be used. These examples distinguish repeated sources from nonsources outside the source interval.
+\end{example}
+
+\section{What utility potentials can certify}
+A common induction starts from a partial EFX allocation and maintains EFX while increasing a function of the own utilities. If some permitted starting state scores above every complete EFX allocation, that objective cannot be maintained even weakly along a completion from that state. This obstruction allows other starting invariants and steps that temporarily decrease the objective.
+
+For \(u=(v_i(X_i))_i\), let \(\widehat u_i=u_i/v_i(M)\) when the denominators are positive. Leximin compares the coordinates in increasing order and leximax in decreasing order, both lexicographically. Goods in the finite examples are indexed starting at zero. A bundle may be encoded by the integer \(\sum_{h\in B}2^h\).
+
+\begin{theorem}[Utility-potential barrier]\label{th:pot}
+Consider a designated agent's utility, fixed-order lexicographic utility, utility sum, normalized utility sum, leximax, Nash product, leximin, and normalized leximin. For each objective some four-agent additive instance has an EFX allocation leaving one good unassigned whose score exceeds that of every complete EFX allocation. One strictly positive instance separates the first five simultaneously.
+\end{theorem}
+\begin{proof}
+Use the seven-good matrix of Chaudhury, Garg, and Mehlhorn \cite{CGM} as the core
+\[
+ V=\begin{pmatrix}8&2&12&2&0&17&1\\5&0&9&4&10&0&3\\0&0&0&0&9&10&2\end{pmatrix}.
+\]
+The partial bundles \((14,17,32)\) give utilities \((16,15,10)\) and leave good 6 free. For four agents, insert a new first agent and append two anchor goods. Write
+\[
+ W(x,y)=\left(\begin{array}{rrrrrrr|rr}
+0&0&0&0&0&0&0&x&y\\
+8&2&12&2&0&17&1&16&0\\
+5&0&9&4&10&0&3&15&0\\
+0&0&0&0&9&10&2&10&0
+\end{array}\right),\qquad X=(384,14,17,32).
+\]
+The first agent receives both anchors. Let \(W=W(1000,1000)\), \(L=W(1200,800)\), and put \(P^+=100P+\mathbf 1\) entrywise. In the positive versions \(X\) has utility vector \((200002,1603,1502,1001)\). In both unperturbed versions it has \((2000,16,15,10)\). Enumeration over complete EFX allocations gives the following maxima.
+\[
+\begin{array}{c|r|r|r|r}
+ &\#\EFX&\max u_0&\max\sum u_i&\max\sum\widehat u_i\\\hline
+W&635&1000&1069&81487/41354\\
+L&203&1200&1251&368633/206770\\
+W^+&515&100005&106909&32769749020149961/D\\
+L^+&152&120002&125109&29661824817339861/D
+\end{array}
+\]
+For the partial allocation, the respective normalized sums are
+\[
+ \frac{79587}{41354}\quad\text{and}\quad
+ \frac{32028102253347032}{D},\qquad D=16648624000168061.
+\]
+The tilted anchors give the normalized-sum obstruction. The symmetric anchors give a larger complete normalized sum than the partial one. For all four matrices the designated utility gap settles fixed-order lexicographic comparison. It also settles leximax because every other agent's entire row total is below the first agent's partial utility. The partial utility sums are \(2041\) and \(204108\).
+
+For Nash product take the same partial bundles and use
+\[
+\begin{pmatrix}
+0&0&0&0&0&0&0&7547&2453\\
+78&22&120&20&9&170&0&162&0\\
+65&0&80&40&91&87&48&156&0\\
+9&0&0&2&88&110&29&110&0
+\end{pmatrix}.
+\]
+The partial product is \(10000\cdot162\cdot156\cdot110=27799200000\).
+The maximum among the \(126\) complete EFX allocations is \(27209817954\), giving a ratio of \(1.02166\) to five decimal places.
+
+For leximin, multiply the rows of \(V\) by \(15,16,24\). The partial utilities become \((240,240,240)\). The greatest complete sorted vector is \((225,240,304)\) among \(21\) complete EFX allocations. Positive row scaling leaves normalized utilities invariant, so this calculation alone cannot give the normalized conclusion. Indeed the unpadded partial normalized minimum is \(8/21\), below the best complete minimum \(14/31\).
+
+Add a fourth agent and an anchor good. This agent values the anchor at \(1920\) and every original good at zero. Give the anchor values \(1290,1424,1416\) in the first three scaled rows, making all four totals \(1920\). Allocate the anchor alone to its agent. A complete allocation at least matching the partial minimum \(240\) must assign the anchor to the fourth agent. If it shares that bundle with any good, removing the latter leaves an anchor worth more than each other agent's total value for the original seven goods. EFX therefore leaves the fourth bundle a singleton. The seven remaining goods cannot deliver all three utilities at least \(240\). Equivalently, the greatest sorted complete vector is \((225,240,304,1920)\), among \(684\) complete EFX allocations. Dividing every entry by the same \(1920\) settles normalized leximin.
+
+For reproducibility the finite maxima above use the following exhaustive recursion. Precompute \(v_i(B)\) by deleting the least indexed good and adding its value, and \(t_i(B)=\max_{h\in B}v_i(B\diff\{h\})\), taking \(t_i(\varnothing)=0\). For the next agent iterate over all subsets of the unassigned goods, giving the last agent the entire remainder. Discard a choice whenever a pair of already assigned agents violates \(v_i(X_i)\ge t_i(X_j)\). Each completed assignment has a unique path in this recursion, and no discarded pair can change on that path. At the leaves compare the eight scores, using rational arithmetic for normalization. The same deletion inequalities check the specified partial allocations.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+\draw[->] (0,0)--(9.2,0) node[right] {$u_0$};
+\draw[->] (0,0)--(0,3.1) node[above] {$u_1+u_2+u_3$};
+\foreach \y in {38,...,67,69} {\fill[ink] (2.5,{.26+(\y-38)*.079}) circle (1.5pt);}
+\draw[dashed,gray] (2.5,0)--(2.5,.25); \draw[dashed,gray] (7.6,0)--(7.6,.5);
+\fill[ochre] (7.6,.497) circle (2.8pt);
+\node[above,ochre] at (7.6,.6) {partial allocation};
+\node[right,ink] at (2.65,2.6) {complete frontier \((1000,69)\)};
+\node[below] at (2.5,0) {1000}; \node[below] at (7.6,0) {2000};
+\node[left] at (0,.497) {41}; \node[left] at (0,2.71) {69};
+\end{tikzpicture}
+\caption{Exact utility projection for the symmetric anchor instance \(W\). All \(635\) complete EFX allocations have first utility \(1000\). The partial allocation attains \((2000,41)\) in this projection.}
+\end{figure}
+
+\section{A neighborhood of identical valuations}
+For a base set function \(w\) with at least two distinct subset values define
+\[
+ \Delta_{\mathrm{eff}}(w)=\min\{|w(P)-w(Q)|:w(P)\ne w(Q)\}.
+\]
+The set of differences is finite. A perturbation smaller than half this gap in sup norm preserves every strict comparison under \(w\). The difficulty is a tied comparison between an assigned bundle and a deletion from a larger bundle.
+
+\begin{theorem}[Stability of complete EFX]\label{th:stable}
+Let \(w\) be additive and strictly positive on each good of a nonempty finite \(M\). For any \(n\ge2\), suppose arbitrary real-valued set functions \(v_i\) satisfy
+\(\lvert v_i(B)-w(B)\rvert<\Delta_{\mathrm{eff}}(w)/2\) for every \(i,B\).
+There is a complete \(\EFX_0\) allocation. On the class of \(w\)-leximin partitions it can be selected by successive choices among minimum bundles, using a one-good transfer to resolve every possible tied deletion. No additivity or monotonicity assumption on the \(v_i\) is needed.
+\end{theorem}
+\begin{proof}
+If \(m<n\), give the goods to distinct agents. Every deletion from another nonempty bundle leaves the empty set, and every nonempty own bundle strictly beats it. The empty ground set is immediate as well. Suppose \(m\ge n\). Among complete unordered partitions maximize the increasing sorted vector of \(w\)-weights lexicographically. Its minimum \(t\) is positive since a partition with no empty bundle is feasible. Let \(s\) be the number of occurrences of \(t\), and let \(\C_0\) be the nonempty family attaining this vector.
+
+First take any \(P\in\C_0\), any bundle \(B\in P\), and \(h\in B\). Then \(w(B\diff\{h\})\le t\). Otherwise transfer \(h\) to a minimum bundle \(A\ne B\). Both changed bundles now exceed \(t\), improving the sorted vector at the last former occurrence of \(t\). If equality holds, \(B\) is heavier than \(t\), and the transfer exchanges the two weights according to
+\[
+ w(B\diff\{h\})=w(A)=t,\qquad w(A\cup\{h\})=w(B).
+\]
+The new partition belongs to \(\C_0\). These two conclusions describe all deletions that could concern a minimum-bundle agent.
+
+Fix any order of the agents. At round \(r=1,\ldots,s\), agent \(r\) chooses a favorite (under \(v_r\)) among minimum bundles occurring in a member of \(\C_{r-1}\) and not previously chosen. Retain in \(\C_r\) exactly those members containing the chosen bundle \(A_r\). Inductively every member contains \(A_1,\ldots,A_{r-1}\) and has exactly \(s\) distinct nonempty minimum bundles. Hence an eligible choice exists, and its witnessing member survives the restriction. Take any member of \(\C_s\), honor the choices, and distribute its other bundles arbitrarily.
+
+For a nonminimum recipient every deletion has strictly smaller \(w\)-weight than her own bundle. The same is true for a minimum recipient \(r\) unless a deletion \(B\diff\{h\}\) has weight \(t\). In that case apply the transfer above to \(A_r,B\) in the final partition. Earlier choices are untouched because \(B\) was heavier and \(A_r\) was still free in round \(r\). The transferred partition thus belongs to \(\C_{r-1}\). Its bundle \(B\diff\{h\}\) was eligible in round \(r\) because it is nonempty and disjoint from every previous choice. Agent \(r\) therefore values \(A_r\) at least as much. This proves EFX for every observer, comparison bundle and deletion, including tied choices in serial selection.
+\end{proof}
+
+A distinction about the hypotheses is worth recording. Although \(v_i\) can be specified by an arbitrary table, positivity and the strict gap already force \(v_i(P)<v_i(Q)\) whenever \(P\subsetneq Q\). Thus genuinely nonmonotone perturbations do not occur inside this neighborhood. The radius here is a sufficient comparison-preserving radius.
+
+\begin{example}[A zero item and a nonadditive base]\label{ex:zero}
+Take three ordinary goods and a fourth good \(z\), with two agents. Write \(k(S)\) for the number of ordinary goods in \(S\). First set \(w(S)=k(S)\), and take identical utilities
+\(v(S)=w(S)-\tfrac18\mathbf1_{\{z\in S,\ k(S)>0\}}\).
+The gap is \(1\). If all ordinary goods have one owner, the other can still see at least two after a deletion. Otherwise the ordinary goods split \(1:2\). Putting \(z\) with the two lets the poorer agent see both upon deletion of \(z\). Putting it with the one gives that agent \(7/8\), below the remaining singleton after a deletion from the two. No complete allocation is EFX.
+
+For a monotone nonadditive \(w\) positive on every singleton, set \(w(\{z\})=1/2\), leaving every other base value as above, and use the same perturbation formula. The argument still applies because the gap is now \(1/2\) and \(1/8<1/4\). This example distinguishes positive singleton values from strictly positive marginal gains for a general set function.
+\end{example}
+
+In fact strict increase under inclusion of the base suffices for \emph{existence}, even without additivity. Maximize the smallest bundle weight and, among those partitions, minimize its multiplicity \(s\). Every deletion has weight at most that minimum by the same transfer argument. At equality the recipient of \(h\) becomes strictly heavier than the minimum and the donor becomes a minimum bundle. This preserves both optimized quantities. Use the family of these partitions in the same serial-choice proof. Thus a sharpness assertion for nonadditive bases with \emph{strictly positive marginals} would be false. Additivity in Theorem~\ref{th:stable} ensures preservation of the entire leximin vector.
+
+\section{Chambers, frontiers and weight choices}
+EFX for a fixed complete allocation is a finite intersection of weak linear inequalities in the valuation matrix. With \(n,m\) fixed, consider in the positive orthant the hyperplanes
+\[
+ W_{i,P,Q}=\{v:v_i(P)=v_i(Q)\}\qquad(P\ne Q).
+\]
+Cancel \(P\cap Q\), identify equal hyperplanes including opposite normals, and omit those missing the orthant. A chamber is a connected component of the complement. At a relatively open facet between two chambers let \(F_+,F_-\) be their sets of complete EFX allocations, and write
+\[
+ E_0=F_+\cap F_-,\qquad E_+=F_+\diff F_-,\qquad E_-=F_-\diff F_+.
+\]
+Here \(E_0\) counts allocations persisting across the facet. Evaluating weak inequalities at a wall point answers a different question.
+
+\begin{theorem}[Facet criterion and two-agent frontier]\label{th:wall}
+For fixed \(n,m\), complete EFX exists for all nonnegative additive valuations if and only if at every oriented generic facet with \(E_0=\varnothing\) and \(E_+\ne\varnothing\), one has \(E_-\ne\varnothing\). For two agents and strictly positive additive valuations a complete allocation can moreover be chosen Pareto optimal.
+\end{theorem}
+\begin{proof}
+A chamber has constant signs for every relevant comparison and therefore a constant set of EFX allocations. The necessity of the facet condition follows by applying existence on the minus side. For sufficiency, take as basepoint an identical positive profile whose subset sums are distinct, for example weights \(1,2,4,\ldots\) in every row. It is in an open chamber and has an EFX allocation by the common-valuation leximin argument. Every chamber can be reached through generic facets. Indeed, fix an interior target point in it. Move the starting point within its base chamber to avoid the affine span of the target with each intersection of two distinct hyperplanes. The intersections have codimension at least two when nonempty, and the excluded union of spans has empty interior. The segment stays in the positive orthant, meets the finite set of walls transversally whenever it crosses, and avoids their pairwise intersections. Along it, either an allocation persists or the stated condition gives one on the new side. Approaching any point of the closed nonnegative orthant by generic positive profiles, one complete allocation recurs on a subsequence since there are only \(n^m\) allocations. Its weak EFX inequalities pass to the limit. This also covers nongeneric positive profiles.
+
+For two agents, list the distinct Pareto-optimal utility vectors of complete allocations in increasing order of first utility. Second utility strictly decreases. Choose one realizing allocation for each vector, with arbitrary choices in ties. For consecutive allocations \(A,B\), no feasible vector can have both coordinates strictly above \((u_1(A),u_2(B))\). Otherwise some maximal feasible vector would dominate it and lie strictly between these consecutive entries.
+
+If agent 1 violates EFX at \(A\), there exists \(h\in A_2\) with \(v_1(A_2\diff\{h\})>u_1(A)\). Also \(v_1(A_1\cup\{h\})>u_1(A)\) by strict positivity. Assign either of these complementary bundles to agent 1. In both cases the second agent's value for the complementary side must be at most \(u_2(B)\). By additivity their sum is \(v_2(M)\), so \(u_2(B)\ge v_2(M)/2\) and agent 2 is envy-free at \(B\). Now take the last chosen frontier point at which agent 1 violates EFX. Its successor exists because the rightmost allocation gives all goods to agent 1. This successor satisfies both agents. If there is no such failing point, the leftmost allocation gives all goods to agent 2 and satisfies both. Strict positivity justifies the two extreme allocations and the strict gain from moving \(h\). This proves the two-agent theorem of Plaut and Roughgarden \cite{PR} by the one-dimensional frontier argument.
+\end{proof}
+
+Strict positivity matters for the Pareto conclusion. Let the two rows be \((2,1,0)\) and \((2,0,1)\). Pareto optimality requires both private goods to go to their respective owners. Whichever agent receives the common good, the other sees a value of \(2\) after deletion of the recipient's private good, above her own \(1\). Thus the limiting argument for EFX alone cannot extend the joint conclusion to zero values.
+
+\subsection{Three cells can meet without an EFX allocation}
+Passing along the frontier from a region acceptable to one agent to a region acceptable to the other gives the interval form of the Knaster--Kuratowski--Mazurkiewicz (KKM) argument. In a two-dimensional weight simplex, closures of three agents' acceptable regions can meet even if every incident optimizing allocation fails EFX. Here an agent is \emph{satisfied} at a labeled allocation if all her EFX inequalities hold. We give exact local examples, including the tie conventions.
+
+First maximize \(\prod_i u_i^{w_i}\) for positive weights. Normalizing the weights to sum to one leaves the optimizers unchanged. For the rows
+\[
+ (7,8,5,1,1),\qquad(6,7,4,6,2),\qquad(4,7,2,3,6),
+\]
+the only equal-weight maximizers have bundle masks and utilities
+\[
+\begin{array}{c|c|c}
+\text{masks}&u&\text{satisfied agents (zero-based)}\\\hline
+(6,9,16)&(13,12,6)&0,1\\
+(5,10,16)&(12,13,6)&0,1\\
+(5,8,18)&(12,6,13)&0,2 .
+\end{array}
+\]
+Their common product is \(936\). Each has a unique largest coordinate among the maximizers in one agent's coordinate, so raising only that weight by a sufficiently small amount exposes just that allocation. By the strict product gap and finiteness, no other cell meets this point. Every agent's satisfaction region has the point in its closure, and none of its three cells is EFX.
+
+For weighted leximin, maximize the increasing sort of \((u_i/w_i)_i\) lexicographically. The two matrices, in row order, are
+\[
+ V_5=\begin{pmatrix}4&35&18&7&28\\45&24&34&2&12\\47&21&16&25&34\end{pmatrix},\qquad
+ V_6=\begin{pmatrix}41&32&1&33&33&36\\30&35&44&13&47&45\\36&9&31&16&42&8\end{pmatrix}.
+\]
+Use center weights proportional to \(c=(7,36,80)\) and \(c=(109,44,42)\), respectively. For each \(i=0,1,2\) reduce \(c_i\) by a factor \(1-\varepsilon\), leaving the other entries fixed. The table lists the unique winners for all sufficiently small \(\varepsilon>0\).
+\[
+\begin{array}{c|c|c|c}
+ & i &\text{bundle masks}&\text{satisfied agents}\\\hline
+V_5&0&(8,6,17)&1,2\\
+&1&(2,12,17)&0,2\\
+&2&(4,1,26)&1,2\\\midrule
+V_6&0&(35,16,12)&0,2\\
+&1&(41,4,18)&0\\
+&2&(41,6,16)&0,1 .
+\end{array}
+\]
+To certify the limiting assertion, enumerate labeled partitions and discard strictly dominated vectors, retaining all allocations with a tied vector. Every remaining vector \(u\ge c\) has a tight coordinate and every such allocation violates EFX. Each directional winner has \(i\) as its only tight coordinate. Among vectors with this property, the listed allocation uniquely maximizes the sorted pair of the two other ratios. Along the indicated direction all these candidates have common first ratio \(1/(1-\varepsilon)\). Alternatives tight elsewhere have first ratio at most one, and alternatives with some \(u_j<c_j\) stay below one near the center. Comparing the three integer coordinates, with common denominators for rational comparisons, verifies these assertions over \(3^5\) and \(3^6\) allocations. A leximin maximizer is Pareto optimal for positive weights. By finiteness, every optimizer in a sufficiently small neighborhood must have \(u\ge c\), since the maximum of the minimum ratio is continuous and equals one at the center. This establishes the cell-closure obstruction without a grid or a choice of tie-breaking at the center.
+
+\section{Champion cycles and Pareto optimality}
+One can sometimes certify inefficiency without maintaining fairness during the improvement. A \emph{pure source-champion cycle} here consists of distinct sources \(s_0,\ldots,s_{k-1}\), selected MES bundles \(Z_j\subseteq X_{s_j}\cup\{g\}\), and arcs \(s_j\to s_{j+1}\) indicating that \(s_{j+1}\) champions \(Z_j\) (indices modulo \(k\)). Require that \(s_j\) does not champion its own \(Z_j\), as holds when R3 is blocked. This last condition identifies the relevant class of cycles.
+
+\begin{theorem}[Cycle obstruction on the assigned goods]\label{th:po}
+For any number of agents and nonnegative additive valuations, a partial EFX allocation that is Pareto optimal on its support has no such cycle of length \(k\ge2\) for any unassigned good. In particular, a partial envy-free allocation Pareto optimal on its support cannot be R1--R3-blocked.
+\end{theorem}
+\begin{proof}
+Since a source bundle is unenvied, \(Z_j=K_j\cup\{g\}\) for some \(K_j\subseteq X_{s_j}\). Write \(D_j=X_{s_j}\diff K_j\). At agent \(i=s_{j+1}\) we have \(v_i(K_j)+v_i(g)>U_i\ge v_i(K_{j+1})+v_i(g)\). Giving \(i\) the bundle \(K_j\cup D_{j+1}\) strictly improves her utility. These assignments repartition the old source bundles and leave all other agents' utilities fixed. This contradicts Pareto optimality on the same support.
+
+At an envy-free allocation every agent is a source and reaches only herself. If R2 and R3 fail, each source has a selected MES with a different agent as champion and is not a self-champion. Select one outgoing arc per source. A finite digraph of this form contains a cycle of length at least two.
+\end{proof}
+
+Without the no-self-champion condition the first statement fails. Two identical agents, each with a distinct item of value \(1\), are Pareto optimal on the two assigned goods. If \(g\) is worth \(2\), both sources champion the singleton \(\{g\}\) from either source pool. The two cross-arcs then coexist with self-championship.
+
+The improving rotation in Theorem~\ref{th:po} need not be EFX. In fact an EFX allocation that is inefficient can have no better EFX allocation even if one may discard some of the same goods. Two examples, with zero-based masks, are
+\[
+\begin{array}{c|l|l}
+ n&\text{valuation rows or endpoint data}&X\\\hline
+2&(4,2,0,3,38),\ (0,3,13,4,33)&(15,16)\\
+3&a=(28,33,40,21,3,0),\quad b=(0,25,0,21,12,22)&(4,49,10)
+\end{array}
+\]
+In the second row use types \(a,.17a+.83b,b\). The complete allocations \((11,20)\) and \((4,25,34)\), respectively, strictly Pareto-improve these states. Enumerating all partial allocations on the same set, including an unassigned option for each good, gives zero strict EFX improvements among \(3^5=243\) and \(4^6=4096\) candidates, respectively. The deletion test of Theorem~\ref{th:pot} applies unchanged.
+
+\section{Limits of recombination on a longer valuation line}
+In an envy-free state each agent is a source, so the paths disappear and a proposed exchange has to give its participating agents disjoint MES bundles from their own pooled goods. This lets us test both the choice of participating sources and the restriction on pools imposed by their initial cores and remainders. We specify the quantifiers because a pool can contain several MES with different champions.
+
+Fix an envy-free \(X\) and a good \(g\). Use \(Z_s=K_s\cup\{g\}\), \(D_s=X_s\diff K_s\).
+\begin{itemize}
+\item For the \emph{one-special-edge cycle} rule (M-CYCLE1), put an ordinary arc \(s\to t\) if \(K_s\cup D_t\) contains a MES and \emph{every} such MES has \(t\) as a champion. A special arc \(s\to t\) means \(t\in C(Z_s)\). Seek a simple cycle of length at least two with at most one special arc. For an algorithm allowed to choose a favorable MES, the stronger fixed-pool obstruction below applies.
+\item For \emph{fixed-partition recombination} (M1), choose \(k\) participants and one pool per participant's core \(K_s\), adjoining either a distinct participating remainder \(D_t\) or \(g\), with \(g\) used at most once. Choose any MES in each resulting pool and match their champions bijectively to the participants. A pool using \(D_s\) with its own core is harmless to enumerate, since \(X_s\) is unenvied. The two-core variant (TPL4\_K2) additionally allows, for \(k=2\), the two pools \(K_u\cup K_w\) and \(D_u\cup D_w\cup\{g\}\), in either order.
+\item The \emph{leftover rule} (Z-LEFTOVER) gives \(Z_u\) to its champion \(w\) and looks for a MES in \(X_w\cup D_u\) championed by \(u\). For an \emph{unrestricted pair}, each of \(u,w\) must champion a different, disjoint MES of \(X_u\cup X_w\cup\{g\}\). This last test allows arbitrary interleaving of cores and remainders.
+\end{itemize}
+
+\begin{theorem}[Finite obstructions]\label{th:obstruct}
+There exist rank-two envy-free, R1--R3-blocked instances on which the one-special-edge cycle, fixed-partition, two-core, and leftover rules, respectively, have no solution. Full fixed-partition recombination can fail simultaneously for \(k=2,3,4\), even with unique source-pool MES and favorable choices from all exchange pools. At five agents every pair consecutive in source order can fail the unrestricted-pair test. The continuation rule below also fails, and neither ratio-ordered interval assignments nor positive weighted Nash maximization always select a complete EFX allocation, even for two agents.
+\end{theorem}
+
+\begin{proof}
+Table~\ref{tab:data} gives the endpoint coordinates for five instances with common source parameters \(0,1/5,4/5,1\). Allocate the numbered goods consecutively by source, with bundle sizes \((3,3,3,3)\) in the first three columns, \((2,3,3,2)\) in the fourth, and \((2,2,2,2)\) in the last. The first good in each block is \(K_s\), and \(g\) is extra. The coordinates are integers, so all comparisons can be made after multiplying valuations by five.
+
+For each pool \(P\), enumerate its subsets \(E\). Keep \(E\) exactly when some observer's value exceeds her old utility and every one-good deletion fails to exceed \emph{any} observer's old utility. Nonnegativity makes this equivalent to inclusion minimality. Every displayed instance satisfies \(v_i(X_j)\le U_i\) for all \(i,j\). Every enlarged source bundle contains a MES, and the source champions none of its choices. Each enlarged source bundle contains an envied proper subset. Thus even the broader free-allocation test is blocked.
+
+For the cycle column the ordinary arcs, using indices \(0,1,2,3\), are \(0\to2,1\to3\). The special out-neighborhoods, in source order, are
+\(\{1,2,3\},\{2,3\},\{1\},\{2\}\).
+The ordinary graph has no directed cycle and there is no ordinary path returning along a special arc.
+
+For the unique column the source-pool MES are exactly \(K_s\cup\{g\}\). For both this column and the choice column, the following full enumeration yields no matching. For a \(k\)-subset \(J\) of agents in fixed order, iterate over all length-\(k\) injections into \(J\cup\{*\}\), where \(*\) stands for \(g\). For each injection iterate over all permutations of recipients in \(J\). A test succeeds precisely when each recipient belongs to the union of champion sets of its assigned pool. Distinct pools are disjoint by construction, so favorable MES can be chosen independently. The totals, including impossible own-core/own-remainder pairs, are
+\[
+ \binom4k(k+1)!\,k!=72,\ 576,\ 2880\qquad(k=2,3,4).
+\]
+All fail for the displayed cores in each column. The choice column illustrates why the initial split matters. If source 1 chooses good 5 in place of good 3 as its core, the exchange gives masks \(34\) and \(4097\) to agents 0 and 1. The unique column precludes this freedom as well. In the two-core column all \(72\) size-two tests and the \(12\) additional ordered assignments fail. In the leftover column the \(Z\)-arcs form exactly the cycle \(0\to2\to3\to1\to0\). For every arc \(u\to w\) the reverse recipient \(u\) is absent from every champion set of \(X_w\cup D_u\).
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+Good & Cycle & Unique & Choice & Two-core & Leftover\\\midrule
+0 & $(50944,51200)$ & $(74400,21882)$ & $(843,960)$ & $(82564,59624)$ & $(16508,19317)$\\
+1 & $(50944,0)$ & $(35748,137)$ & $(843,0)$ & $(35760,0)$ & $(4632,614)$\\
+2 & $(0,0)$ & $(0,9991)$ & $(0,0)$ & $(60180,103800)$ & $(21000,1349)$\\
+3 & $(44412,51200)$ & $(33712,40154)$ & $(24,960)$ & $(37024,23084)$ & $(0,19142)$\\
+4 & $(51200,0)$ & $(36120,0)$ & $(680,88)$ & $(9780,2715)$ & $(9251,21000)$\\
+5 & $(0,26128)$ & $(38280,0)$ & $(960,0)$ & $(81408,60723)$ & $(9713,0)$\\
+6 & $(50944,26752)$ & $(74028,17130)$ & $(843,492)$ & $(23880,34365)$ & $(16683,19142)$\\
+7 & $(0,22815)$ & $(0,18600)$ & $(0,498)$ & $(0,37770)$ & $(2281,1858)$\\
+8 & $(44668,27761)$ & $(0,12945)$ & $(768,270)$ & $(71520,103800)$ & --\\
+9 & $(44476,50944)$ & $(35748,31545)$ & $(843,960)$ & $(0,31665)$ & --\\
+10 & $(44896,26496)$ & $(0,9619)$ & $(0,0)$ & -- & --\\
+11 & $(0,256)$ & $(0,8609)$ & $(0,492)$ & -- & --\\
+$g$ & $(50944,26752)$ & $(35748,18228)$ & $(843,492)$ & $(35760,31665)$ & $(4457,1314)$\\
+\bottomrule
+\end{tabular}
+\caption{Exact endpoint coordinates for the four-agent source-pool obstructions. Each column gives a separate instance.}\label{tab:data}
+\end{table}
+
+For the five-agent instance use parameters \((0,129,500,871,1000)/1000\), \(g=(1200,1200)\), and the following bundles. Exponents denote multiplicities.
+\[
+\begin{array}{c|l}
+0&(11328,9828),(1354,33)\\
+1&(3152,26)^4,(0,3587)^3\\
+2&(9600,9600),(1850,0),(0,1850),(290,290)\\
+3&(3587,0)^3,(26,3152)^4\\
+4&(9828,11328),(33,1354)
+\end{array}
+\]
+For each pool enumerate multiplicity vectors \(0\le e_t\le c_t\), where \(c_t\) is the number of goods of type \(t\). The same single-deletion test certifies minimality. Two vectors are disjointly realizable precisely when their coordinatewise sum is at most \(c\). The state is envy-free, all local choices are blocked, and the four working pairs are \(\{0,2\},\{0,3\},\{1,4\},\{2,4\}\). This excludes every neighboring pair.
+
+\emph{Continuation after a four-bundle split.}
+Consider the following specific proposal, motivated by partition-and-match arguments such as \cite{Rainbow}. For a partition \((A,B,L_1,L_2)\), a residual agent \(i\) accepts a block whose value reaches \(\max_{P\in\{A,B,L_1,L_2\}}t_i(P)\). The residual agents reject \(A,B\) and collectively accept exactly \(L_1,L_2\). For every such \(i\) there is some \(L\in\{L_1,L_2\}\) with
+\[
+ t_i(L)>v_i(B),\qquad v_i(A)+\min_{h\in L}v_i(h)>v_i(B).
+\]
+These conditions define the blocked configuration for this proposal. Reserve \(B\) and seek a complete EFX allocation of \(M\diff B\) to the three residual agents, all receiving at least \(v_i(B)\), or in a weaker variant \(t_i(B)\). When a fourth agent is specified, she must accept \(A,B\) and weakly prefer \(B\) to \(A\).
+
+The first example has three residual agents with parameters \((0,97,100)/100\) and
+\[
+ a=(19,10,0,0,0,0,28,17),\quad b=(8,7,30,5,15,0,0,8),
+ \quad (A,B,L_1,L_2)=(130,24,5,96).
+\]
+There are \(12\) EFX repartitions, none reaching the full floor vector \((0,1940,2000)/100\). The second example has four agents with parameters \((0,41,42,100)/100\), agent 0 reserving \(B\), and
+\[
+\begin{split}
+ a&=(47,61,5,62,0,0,0,0,17,0),\\
+ b&=(8,20,5,34,0,0,0,31,0,35),\qquad
+ (A,B,L_1,L_2)=(305,6,576,136).
+\end{split}
+\]
+Both examples meet the displayed blocking conditions. Of the \(20\) EFX repartitions to agents \(1,2,3\) in the second example, none attains even the deletion floors \((4419,4378,2000)/100\). The bit masks include all zero goods in these counts. These are four-block configurations, a different premise from an envy-free state of the source rules.
+
+\emph{Two selection rules.}
+For two endpoint agents, take the goods in strictly increasing order of \(b/a\),
+\[
+ (86,8),(51,25),(32,43),(2,5),(198,546),(1,5),(6,90),(4,93).
+\]
+Checking all nine cuts in both assignments of prefix and suffix yields no EFX allocation. For positive weighted Nash, take rows \((19,26,30,27,8)\) and \((6,24,31,34,16)\). The complete EFX allocations are exactly those in the first column below, encoded by the first agent's mask. Let \(u(s)\) be the resulting utility pair. The following certificates satisfy \(u_i(x)^p u_i(y)^q>u_i(s)^{p+q}\) for both coordinates.
+\[
+\begin{array}{c|rrrrrr}
+ s&19&21&25&6&10&12\\\hline
+ x&23&23&15&23&15&15\\
+ y&5&19&5&19&3&19\\
+(p,q)&(1,5)&(1,5)&(1,5)&(1,4)&(1,3)&(1,4)
+\end{array}
+\]
+Taking logarithms shows that every positive linear functional of log utilities scores either \(x\) or \(y\) strictly above \(s\). Thus no positive choice of weights yields an EFX optimizer on this instance.
+\end{proof}
+
+\section{Open questions and verification}
+For four additive agents with arbitrarily many goods, complete EFX remains open. For at most nine goods see the computer-assisted result of Alkassar, Fouz, and Mehlhorn \cite{AFM}. In rank two the remaining existence question allows four or more normalized types. The local question is whether a state with four or more \emph{source} types always admits a Pareto-preserving augmentation. A failure of a particular exchange in Theorem~\ref{th:obstruct} settles neither question.
+
+One narrower question survives the examples. In a blocked envy-free rank-two state, must some unrestricted pair involving a leftmost or rightmost source work? For a general envy DAG the analogous question also requires disjoint routes to champions. An extreme source \(s\) gives a simple exclusion. If \(a(E)\le a(X_s)\) and \(b(E)\le b(X_s)\), affinity gives \(v_i(E)\le v_i(X_s)\le U_i\) for all \(i\). In the five-agent example all four successful pairs involve an extreme source.
+
+Two targeted searches over envy-free states with repeated item types examined \(178742\) qualifying visits at four agents and \(96311\) at five. Their smallest numbers of successful unrestricted pairs were one and two, respectively. In every qualifying visit of these two searches, at least one successful pair involved an extreme source. Four further targeted four-agent envy-free runs yielded \(60484\) qualifying visits without a failure of unrestricted pairs. These are visits of correlated searches, which can revisit the same state. They provide empirical evidence about a restricted family.
+
+The main theorem and the stability, facet and cycle arguments are analytic. The finite maxima, local cell incidences, and failed searches over all recombinations of a \emph{specified} instance have exact exhaustive checkers. A separate implementation of the augmentation constructs complete EFX allocations on \(12500\) seeded instances covering every \(n\) from 3 to 10 and \(m\le25\). Further tests vary the source parameters and the order of MES deletions. The stability tests select allocations under \(500\) arbitrary-table perturbations. These samples check implementation behavior. The universal conclusions follow from the proofs.
+
+\section*{Author Contributions and Use of AI}
+Peiwei Wu and Qian Peng conceived the research program, formulated the problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\clearpage
+\begin{thebibliography}{10}
+\bibitem{Rainbow}
+Hannaneh Akrami, Noga Alon, Bhaskar Ray Chaudhury, Jugal Garg, Kurt Mehlhorn, and Ruta Mehta.
+EFX: A simpler approach and an (almost) optimal guarantee via rainbow cycle number.
+In \emph{Proceedings of the 24th ACM Conference on Economics and Computation}, p.~61, 2023. \doi{10.1145/3580507.3597799}.
+
+\bibitem{AFM}
+E. Alkassar, M. Fouz, and K. Mehlhorn. Complete EFX allocations exist for four additive agents and up to nine goods. Preprint, 2026. \href{https://arxiv.org/abs/2608.08590}{arXiv:2608.08590}.
+
+\bibitem{CGM}
+Bhaskar Ray Chaudhury, Jugal Garg, and Kurt Mehlhorn. EFX exists for three agents.
+\emph{Journal of the ACM} 71(1), 1--27, 2024. Conference version in EC 2020. \doi{10.1145/3616009}.
+
+\bibitem{CR}
+Joel E. Cohen and Uriel G. Rothblum. Nonnegative ranks, decompositions, and factorizations of nonnegative matrices. \emph{Linear Algebra and its Applications} 190, 149--168, 1993. \doi{10.1016/0024-3795(93)90224-C}.
+
+\bibitem{DDIS}
+Vladimir Davidiuk, Yuriy Dementiev, Artur Ignatiev, and Danil Sagunov. Efficient constructions of EFX allocations for two types of indivisible goods. \emph{Journal of Artificial Intelligence Research} 87, Article 20, 2026. \doi{10.1613/jair.1.22553}.
+
+\bibitem{AAAI}
+Vladimir Davidiuk, Yuriy Dementiev, Artur Ignatiev, and Danil Sagunov. EFX and PO allocation exists for two types of goods. \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 40(20), 16795--16802, 2026. \doi{10.1609/aaai.v40i20.38723}.
+
+\bibitem{HV}
+Vishwa Prakash HV, Pratik Ghosal, Prajakta Nimbhorkar, and Nithin Varma. EFX exists for three types of agents. In \emph{Proceedings of the 26th ACM Conference on Economics and Computation}, pp.~101--128, 2025. \doi{10.1145/3736252.3742509}.
+
+\bibitem{Mahara}
+Ryoga Mahara. Existence of EFX for two additive valuations. \emph{Discrete Applied Mathematics} 340, 115--122, 2023. \doi{10.1016/j.dam.2023.06.035}.
+
+\bibitem{MaharaGeneral}
+Ryoga Mahara. Extension of additive valuations to general valuations on the existence of EFX. \emph{Mathematics of Operations Research} 49(2), 1263--1277, 2024. \doi{10.1287/moor.2022.0044}.
+
+\bibitem{PR}
+Benjamin Plaut and Tim Roughgarden. Almost envy-freeness with general valuations.
+\emph{SIAM Journal on Discrete Mathematics} 34(2), 1039--1068, 2020. Conference version in SODA 2018. \doi{10.1137/19M124397X}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint."
+title: "Pareto Improvements and Complete EFX Allocations for Three Types on a Rank-Two Valuation Line"
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+version: "1.0.0"
+date-released: "2026-12-09"
+repository-code: "https://github.com/zxcipo753/complete-efx-allocations-three-type-rank-two-valuations"
+license:
+  - CC-BY-4.0
+  - MIT
+preferred-citation:
+  type: unpublished
+  title: "Pareto Improvements and Complete EFX Allocations for Three Types on a Rank-Two Valuation Line"
+  authors:
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: Peng
+      given-names: Qian
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+  year: 2026
+  url: "https://github.com/zxcipo753/complete-efx-allocations-three-type-rank-two-valuations/releases/tag/v1.0.0"
